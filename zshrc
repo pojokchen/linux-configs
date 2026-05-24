@@ -1,23 +1,35 @@
-fortune | cowsay | lolcat
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
 # confirmations, etc.) must go above this block; everything else may go below.
+#sl|lolcat
+[ -f $HOME/.fzf.zsh ] && source $HOME/.fzf.zsh
+export FZF_DEFAULT_COMMAND='fd --hidden --follow -E ".git" -E "node_modules" . /etc /home'
+export FZF_DEFAULT_OPTS='--height 90% --layout=reverse --bind=alt-j:down,alt-k:up,alt-i:toggle+down --border --preview "echo {} | $HOME/.fzf_preview.sh" --preview-window=right'
+
+_fzf_compgen_path() {
+  fd --hidden --follow -E ".git" -E "node_modules" . /etc /home
+}
+
+_fzf_compgen_dir() {
+  fd --type d --hidden --follow -E ".git" -E "node_modules" . /etc /home
+}
+
+fastfetch
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
-
+source /usr/share/nvm/init-nvm.sh
 # If you come from bash you might have to change your $PATH.
-export PATH=$HOME/bin:/usr/local/bin:$PATH
-source /etc/profile
+# export PATH=$HOME/bin:$HOME/.local/bin:/usr/local/bin:$PATH
 
-# Path to your oh-my-zsh installation.
-export ZSH="/home/chenyz/.oh-my-zsh"
+# Path to your Oh My Zsh installation.
+export ZSH="$HOME/.oh-my-zsh"
 
 # Set name of the theme to load --- if set to "random", it will
-# load a random theme each time oh-my-zsh is loaded, in which case,
-# to know which specific one was loaded, run: echo $RANDOM_THEME
+# load a random theme each time Oh My Zsh is loaded, in which case,
+# to see which specific one was loaded, run: echo $RANDOM_THEME
 # See https://github.com/ohmyzsh/ohmyzsh/wiki/Themes
-ZSH_THEME="powerlevel10k/powerlevel10k"
+ZSH_THEME="robbyrussell"
 
 # Set list of themes to pick from when loading at random
 # Setting this variable when ZSH_THEME=random will cause zsh to load
@@ -29,16 +41,16 @@ ZSH_THEME="powerlevel10k/powerlevel10k"
 # CASE_SENSITIVE="true"
 
 # Uncomment the following line to use hyphen-insensitive completion.
-# Case-sensitive completion must be off. _ and - will be interchangeable.
+# Case-sensitive completion must be off. _ and - will be indistinguishable.
 # HYPHEN_INSENSITIVE="true"
 
 # Uncomment one of the following lines to change the auto-update behavior
 # zstyle ':omz:update' mode disabled  # disable automatic updates
 # zstyle ':omz:update' mode auto      # update automatically without asking
-# zstyle ':omz:update' mode reminder  # just remind me to update when it's time
-zstyle ':omz:update' mode auto
+zstyle ':omz:update' mode reminder  # just remind me to update when it's time
+
 # Uncomment the following line to change how often to auto-update (in days).
-# zstyle ':omz:update' frequency 13
+zstyle ':omz:update' frequency 13
 
 # Uncomment the following line if pasting URLs and other text is messed up.
 # DISABLE_MAGIC_FUNCTIONS="true"
@@ -50,7 +62,7 @@ zstyle ':omz:update' mode auto
 # DISABLE_AUTO_TITLE="true"
 
 # Uncomment the following line to enable command auto-correction.
-# ENABLE_CORRECTION="true"
+#ENABLE_CORRECTION="true"
 
 # Uncomment the following line to display red dots whilst waiting for completion.
 # You can also set it to another string to have that shown instead of the default red dots.
@@ -61,7 +73,7 @@ zstyle ':omz:update' mode auto
 # Uncomment the following line if you want to disable marking untracked files
 # under VCS as dirty. This makes repository status check for large repositories
 # much, much faster.
-# DISABLE_UNTRACKED_FILES_DIRTY="true"
+DISABLE_UNTRACKED_FILES_DIRTY="true"
 
 # Uncomment the following line if you want to change the command execution time
 # stamp shown in the history command output.
@@ -72,14 +84,14 @@ zstyle ':omz:update' mode auto
 HIST_STAMPS="yyyy-mm-dd"
 
 # Would you like to use another custom folder than $ZSH/custom?
-ZSH_CUSTOM=$ZSH/custom
+# ZSH_CUSTOM=/path/to/new-custom-folder
 
 # Which plugins would you like to load?
 # Standard plugins can be found in $ZSH/plugins/
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions zsh-syntax-highlighting sudo autojump cp copypath copyfile encode64 extract)
+plugins=(git sudo history extract fzf)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -94,47 +106,476 @@ source $ZSH/oh-my-zsh.sh
 # if [[ -n $SSH_CONNECTION ]]; then
 #   export EDITOR='vim'
 # else
-#   export EDITOR='mvim'
+#   export EDITOR='nvim'
 # fi
 
 # Compilation flags
-# export ARCHFLAGS="-arch x86_64"
+# export ARCHFLAGS="-arch $(uname -m)"
 
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
+# Set personal aliases, overriding those provided by Oh My Zsh libs,
+# plugins, and themes. Aliases can be placed here, though Oh My Zsh
+# users are encouraged to define aliases within a top-level file in
+# the $ZSH_CUSTOM folder, with .zsh extension. Examples:
+# - $ZSH_CUSTOM/aliases.zsh
+# - $ZSH_CUSTOM/macos.zsh
 # For a full list of active aliases, run `alias`.
 #
 # Example aliases
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
-alias cp="cpv -r"
-alias cls="clear"
-alias grep="grep --color=auto"
-alias neo="neofetch|lolcat"
-alias x="extract"
-alias cat="lolcat"
-alias rm="rmtrash -v"
-alias mysql='~/apps/mysql-5.7.37/bin/mysql'
-alias restartkde='killall plasmashell && kstart5 plasmashell'
-alias vpnc='expressvpn connect'
-alias vpnd='expressvpn disconnect'
-alias ls='logo-ls'
-alias bls='/bin/ls -l'
-alias ssh='ssh -oHostKeyAlgorithms=+ssh-dss'
-alias scp='scp -oHostKeyAlgorithms=+ssh-dss'
-alias pacs='pamac search -a'
-alias pacb='pamac build'
-alias pacu='pamac upgrade'
-alias ping="gping"
-alias top="htop"
-alias fzf="/home/chenyz/configs/shells/fzf_preview.sh"
-alias df=duf
-alias du=ncdu
-alias top=btm
 
 
+# 为bat命令设置的环境变量
+export BAT_THEME="Coldark-Cold"
+export BAT_PAGING="auto"
+export BAT_STYLE="default"
+export MVN_HOME=/home/chenyz/Apps/maven/apache-maven-3.6.3/
+export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
+export PATH=$JAVA_HOME/bin/:$MVN_HOME/bin:$PATH
+export CLAUDE_CODE_NO_FLICKER=1
+export CLAUDE_PACKAGE_MANAGER=pnpm
+export PATH=$PATH:~/.qoder/bin/qodercli/
+
+#logo-ls别名
+alias ls='lsd'
+alias ils='lsd'
+alias ila='lsd -A'
+alias ill='lsd -Al'
+alias ilt='lsd --tree'
+alias iltd='lsd --tree --depth'
+alias ilatd='lsd -A --tree --depth'
+# equivalents with Git Status on by Default
+alias ilsg='lsd -g'
+alias ilag='lsd -Ag'
+alias illg='lsd -alg'
+
+alias cls='clear && lsd -l'
+alias cl='clear'
+
+alias df='duf'
+
+alias du='ncdu'
+
+alias rm='rmtrash'
+
+alias ping='gping'
+
+alias cat='lolcat'
+
+alias cp='rsync -a'
+
+alias vim='nvim'
+
+alias fdfind='fd'
+
+alias ff='fastfetch'
+
+alias wgc='wg-connect.sh'
+alias br='broot'
+
+source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
+source /usr/share/zsh/plugins/fzf-tab-source/fzf-tab.plugin.zsh
+
+# fzf-tab 预览配置：Tab 补全时右侧显示内容
+zstyle ':fzf-tab:complete:*' fzf-preview '
+  if [[ -d "$realpath" ]]; then
+    lsd --tree "$realpath" 2>/dev/null | head -100
+  elif [[ -f "$realpath" ]]; then
+    bat --style=numbers --color=always "$realpath" 2>/dev/null | head -500
+  else
+    # 从 fzf-tab 获取当前命令名（words[1] 是命令行第一个词，即命令）
+    local cmd="${words[1]}"
+    echo "📋 [$group] $word"
+    [[ -n "$desc" ]] && echo "   $desc"
+    echo "---"
+    # 显示当前命令的 man 手册（优先中文）
+    if [[ -n "$cmd" ]]; then
+      man -L zh_CN "$cmd" 2>/dev/null | col -b | head -40
+    fi
+  fi'
+zstyle ':fzf-tab:complete:*' fzf-flags '--preview-window=right:60%'
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'lsd --tree "$realpath" 2>/dev/null | head -50'
+
+# 命令专用 Tab 补全预览（优先于上面的通用兜底）
+zstyle ':fzf-tab:complete:systemctl-*:*' fzf-preview 'systemctl status "$word" 2>/dev/null | head -30'
+zstyle ':fzf-tab:complete:kill:*' fzf-preview 'ps -p "$word" -o pid,ppid,user,cmd,%mem,%cpu 2>/dev/null'
+zstyle ':fzf-tab:complete:pacman-*:*' fzf-preview 'pacman -Qi "$word" 2>/dev/null || pacman -Si "$word" 2>/dev/null | head -25'
+zstyle ':fzf-tab:complete:journalctl-*:*' fzf-preview 'journalctl -u "$word" -n 10 --no-pager 2>/dev/null'
+zstyle ':fzf-tab:complete:docker-*:*' fzf-preview '
+  case $group in
+    container) docker inspect "$word" 2>/dev/null | head -30 ;;
+    image)     docker image inspect "$word" 2>/dev/null | head -30 ;;
+    *)         docker --help 2>/dev/null | head -20 ;;
+  esac'
+zstyle ':fzf-tab:complete:git-checkout:*' fzf-preview 'git log --oneline --graph "$word" 2>/dev/null | head -30'
+zstyle ':fzf-tab:complete:git-(add|diff|restore):*' fzf-preview 'git diff "$word" 2>/dev/null | bat --color=always -l diff 2>/dev/null | head -100'
 
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
+# zoxide — 智能目录跳转（替换 z）
+[[ -x "$(command -v zoxide)" ]] && eval "$(zoxide init zsh)"
+
+source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+
+#[ ! -f "$HOME/.x-cmd.root/X" ] || . "$HOME/.x-cmd.root/X" # boot up x-cmd.
+
+# pnpm
+export PNPM_HOME="/home/chenyz/.local/share/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+# pnpm end
+
+# ============================================
+# SSH & 工具交互式集成
+# 所有操作通过 fzf 选择完成，无需记忆命令
+# ============================================
+
+# --- Kitty 工具别名 ---
+alias imgcat='kitty +kitten icat'
+alias diffv='kitty +kitten diff'
+alias hints='kitty +kitten hints'
+alias kitty-theme='kitty +kitten themes'
+alias ktransfer='kitten transfer'
+
+# --- 内部：列出所有可 SSH 主机 ---
+__sshc_list_hosts() {
+  {
+    [[ -f ~/.ssh/config ]] && awk 'tolower($1)=="host"{for(i=2;i<=NF;i++) if($i!~/[*?]/) print $i}' ~/.ssh/config
+    [[ -f ~/.ssh/known_hosts ]] && awk '{h=$1; gsub(/\[.*\]|[ ,].*/,"",h); if(h!="") print h}' ~/.ssh/known_hosts 2>/dev/null
+  } | sort -u
+}
+
+# --- 内部：添加主机到 ~/.ssh/config ---
+__sshc_add_to_config() {
+  local host=$1
+  read "alias_name?别名 (默认=$host): "
+  alias_name=${alias_name:-$host}
+  read "port?端口 (默认=22): "
+  port=${port:-22}
+
+  local user_part="" hostname_part="$host"
+  if [[ "$host" == *@* ]]; then
+    user_part="${host%%@*}"
+    hostname_part="${host#*@}"
+  fi
+
+  {
+    echo ""
+    echo "Host $alias_name"
+    echo "    HostName $hostname_part"
+    [[ -n "$user_part" ]] && echo "    User $user_part"
+    [[ "$port" != "22" ]] && echo "    Port $port"
+  } >> ~/.ssh/config
+  echo "✓ 已保存 $alias_name → $hostname_part"
+}
+
+# --- 内部：配置免密登录 ---
+__sshc_setup_keyless() {
+  local host=$1
+  echo ""
+  read "yn?配置免密登录（ssh-copy-id）？以后连接不用再输密码 (y/n): "
+  if [[ "$yn" == "y" ]]; then
+    ssh-copy-id "$host" && echo "✓ 免密登录配置成功"
+  fi
+}
+
+# --- 内部：SSH 连接后处理 ---
+__sshc_post_connect() {
+  local host=$1 mode=$2
+  local config_host
+
+  config_host=$(echo "$host" | sed 's/.*@//')
+  local in_config=false
+  if [[ -f ~/.ssh/config ]] && grep -qi "^[[:space:]]*[Hh][Oo][Ss][Tt][[:space:]]\+$config_host\b" ~/.ssh/config; then
+    in_config=true
+  fi
+
+  if [[ "$in_config" == false ]]; then
+    echo ""
+    read "yn?是否将 $host 加入 ~/.ssh/config 方便以后快速选择？(y/n): "
+    [[ "$yn" == "y" ]] && __sshc_add_to_config "$host"
+
+    __sshc_setup_keyless "$host"
+  fi
+
+  if [[ "$mode" == "kitten" ]]; then
+    echo ""
+    read "yn?是否在远程服务器上安装 kitty-tools（用于终端看图）？(y/n): "
+    if [[ "$yn" == "y" ]]; then
+      echo "尝试安装 kitty 到远程服务器..."
+      ssh "$host" "command -v pacman && sudo pacman -S --noconfirm kitty 2>/dev/null || command -v apt && sudo apt install -y kitty-tools 2>/dev/null || echo '请手动安装: https://sw.kovidgoyal.net/kitty/binary/'"
+    fi
+  fi
+}
+
+# --- 内部：选择 SSH 主机（复用） ---
+__sshc_pick_host() {
+  local new_opt="→ 连接到新服务器..."
+  local host
+  host=$({ echo "$new_opt"; __sshc_list_hosts; } | fzf \
+    --preview 'grep -A5 -i "^Host {}$" ~/.ssh/config 2>/dev/null || echo "（默认参数连接）"' \
+    --header "Enter=选择 | Esc=取消 | 右侧显示主机配置" \
+    --prompt "选择服务器 > ") || return
+  [[ -z "$host" ]] && return
+
+  if [[ "$host" == "$new_opt" ]]; then
+    read "host?输入 user@host: "
+    echo "$host"
+  else
+    echo "$host" | awk '{print $1}'
+  fi
+}
+
+# --- 交互式 SSH 连接管理器 ---
+sshc() {
+  [[ $# -gt 0 ]] && { ssh "$@"; return $?; }
+
+  local host
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+
+  ssh "$host"
+  local ret=$?
+  [[ $ret -ne 0 ]] && return $ret
+  __sshc_post_connect "$host" "ssh"
+}
+
+# --- Kitty SSH 交互式连接管理器 ---
+ksshc() {
+  [[ $# -gt 0 ]] && { kitten ssh "$@"; return $?; }
+
+  local host
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+
+  kitten ssh "$host"
+  local ret=$?
+  [[ $ret -ne 0 ]] && return $ret
+  __sshc_post_connect "$host" "kitten"
+}
+
+# sshc/ksshc 的 Tab 补全：直接读取 SSH 主机列表
+_sshc_comp() {
+  local -a hosts
+  hosts=(${(f)"$(__sshc_list_hosts 2>/dev/null)"})
+  _describe 'SSH host' hosts
+}
+compdef _sshc_comp sshc ksshc
+
+# --- 文件传输工具 ---
+scpt() {
+  if [[ -n "$SSH_CONNECTION" ]]; then
+    echo "⚠️  当前在远程服务器上，scpt 需要在本地终端使用"
+    echo "   Kitty: 按 Ctrl+Shift+Enter 开新窗口（本地）→ 执行 scpt"
+    echo "   其他终端: 开新标签页 → sshc 连接后 → scpt"
+    return
+  fi
+
+  if [[ "$1" == "-d" ]]; then
+    __scpt_download
+  elif [[ "$1" == "-h" ]]; then
+    echo "用法: scpt           交互式上传文件到远程"
+    echo "      scpt -d        交互式从远程下载文件"
+    echo "      scpt 文件 目标 直接传输 (rsync)"
+  elif [[ $# -eq 2 ]]; then
+    rsync -avP "$1" "$2"
+  else
+    __scpt_upload
+  fi
+}
+
+__scpt_upload() {
+  local files host remote_path
+  files=$(fd --type f . | fzf --multi \
+    --preview 'bat --style=numbers --color=always {} 2>/dev/null | head -200' \
+    --prompt "选择文件 (Tab=多选) > ") || return
+  [[ -z "$files" ]] && return
+
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+
+  read "remote_path?远程目录 (默认 ~/): "
+  remote_path=${remote_path:-~/}
+
+  echo "$files" | while read f; do
+    rsync -avP "$f" "$host:$remote_path/"
+  done
+  echo "✓ 传输完成"
+}
+
+__scpt_download() {
+  local host remote_path local_path
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+
+  read "remote_path?远程文件路径: "
+  [[ -z "$remote_path" ]] && return
+
+  read "local_path?保存到本地目录 (默认 .): "
+  local_path=${local_path:-.}
+
+  rsync -avP "$host:$remote_path" "$local_path/"
+  echo "✓ 下载完成"
+}
+
+# --- SSH 隧道向导 ---
+ssht() {
+  local choice
+  choice=$(printf "%s\n" \
+    "🔒 本地端口转发    远程服务→本机" \
+    "🌐 SOCKS5 代理     远程服务器代理上网" \
+    "🚀 跳板机连接      跳板机→内网" \
+    "↩  远程端口转发    本机服务→远程" \
+  | fzf --preview "" --header "↑↓=选择 | Enter=继续 | Esc=退出" --prompt "隧道 > ") || return
+
+  case "$choice" in
+    *本地*) __ssht_local ;;
+    *SOCKS*) __ssht_socks ;;
+    *跳板机*) __ssht_jump ;;
+    *远程*) __ssht_remote ;;
+  esac
+}
+
+__ssht_local() {
+  echo "━━━ 本地端口转发 ━━━"
+  echo "远程服务 → 本机 localhost 端口"
+  read "lport?本机端口: "
+  read "rhost?远程目标地址: "
+  read "rport?远程目标端口: "
+  read "srv?SSH 服务器 (user@host): "
+  echo ""
+  echo "执行: ssh -L $lport:$rhost:$rport $srv"
+  read "yn?确认执行? (y/n): " && [[ "$yn" == "y" ]] || return
+  echo "隧道已建立，按 Ctrl+C 关闭"
+  ssh -L "$lport:$rhost:$rport" "$srv"
+}
+
+__ssht_socks() {
+  echo "━━━ SOCKS5 代理 ━━━"
+  echo "本地建立 SOCKS5 代理，流量通过远程服务器转发"
+  read "port?本机端口 (默认 1080): "
+  port=${port:-1080}
+  read "srv?SSH 服务器 (user@host): "
+  echo ""
+  echo "执行: ssh -D $port $srv"
+  echo "浏览器设置 → 代理 → SOCKS5 → 127.0.0.1:$port"
+  read "yn?确认执行? (y/n): " && [[ "$yn" == "y" ]] || return
+  echo "SOCKS 代理已建立，按 Ctrl+C 关闭"
+  ssh -D "$port" "$srv"
+}
+
+__ssht_jump() {
+  echo "━━━ 跳板机连接 ━━━"
+  echo "通过跳板机 SSH 连到内网服务器"
+  read "jump?跳板机 (user@host): "
+  read "target?目标 (user@host): "
+  echo ""
+  echo "执行: ssh -J $jump $target"
+  read "yn?确认执行? (y/n): " && [[ "$yn" == "y" ]] || return
+  ssh -J "$jump" "$target"
+}
+
+__ssht_remote() {
+  echo "━━━ 远程端口转发 ━━━"
+  echo "本机服务 → 远程服务器端口"
+  read "rport?远程端口: "
+  read "lport?本机端口: "
+  read "lhost?本机地址 (默认 localhost): "
+  lhost=${lhost:-localhost}
+  read "srv?SSH 服务器 (user@host): "
+  echo ""
+  echo "执行: ssh -R $rport:$lhost:$lport $srv"
+  echo "在远程服务器访问 localhost:$rport 即本机服务"
+  read "yn?确认执行? (y/n): " && [[ "$yn" == "y" ]] || return
+  ssh -R "$rport:$lhost:$lport" "$srv"
+}
+
+# --- 全局工具箱 ---
+t() {
+  local choice
+  choice=$(printf "%s\n" \
+    "⚡ SSH 连接      交互式选择主机连接" \
+    "🌿 Kitty SSH     使用 Kitty 特性的 SSH 连接" \
+    "🔒 SSH 隧道      端口转发/SOCKS/跳板机向导" \
+    "📁 文件传输      上传/下载文件到远程服务器" \
+    "🖼 看图          选择图片在终端显示" \
+    "📊 文件对比      选两个文件对比差异" \
+    "🎨 Kitty 主题    切换配色方案" \
+    "📦 推荐安装      安装 tmux/btop/lazygit/yazi" \
+    "📖 使用说明      查看所有快捷键和工具用法" \
+  | fzf --preview "" --header "↑↓=选择 | Enter=执行 | Esc=退出" --prompt "工具箱 > ") || return
+
+  case "$choice" in
+    *"Kitty SSH"*)   ksshc ;;
+    *"SSH 连接"*)    sshc ;;
+    *"SSH 隧道"*)    ssht ;;
+    *文件传输*)      scpt ;;
+    *看图*)          local f=$(fd -e jpg -e jpeg -e png -e gif -e svg -e webp -e bmp -e tiff . | fzf --preview 'bat --style=numbers --color=always {} 2>/dev/null | head -100' --prompt "选择图片 > "); [[ -n "$f" ]] && imgcat "$f" ;;
+    *文件对比*)      local f1=$(fd --type f . | fzf --preview 'bat --style=numbers --color=always {} 2>/dev/null | head -200' --prompt "选择文件1 > "); local f2=$(fd --type f . | fzf --preview 'bat --style=numbers --color=always {} 2>/dev/null | head -200' --prompt "选择文件2 > "); [[ -n "$f1" && -n "$f2" ]] && diffv "$f1" "$f2" ;;
+    *"Kitty 主题"*)  kitty-theme ;;
+    *推荐安装*)      __t_install ;;
+    *使用说明*)      __t_help ;;
+  esac
+}
+
+__t_help() {
+  echo ""
+  echo "━━━ 可用命令速查 ━━━"
+  echo ""
+  echo "连接管理:"
+  echo "  sshc              SSH 交互式连接管理器"
+  echo "  ksshc             Kitty SSH 交互式连接管理器"
+  echo "  ssht              SSH 隧道向导"
+  echo ""
+  echo "文件传输:"
+  echo "  scpt              交互式上传文件到远程"
+  echo "  scpt -d           交互式从远程下载文件"
+  echo "  scpt 文件 user@host:路径  直接传输"
+  echo ""
+  echo "远程中传文件:"
+  echo "  Kitty: Ctrl+Shift+Enter 开新窗(本地) → scpt"
+  echo "  其他: 开新终端标签 → sshc 连上 → scpt"
+  echo ""
+  echo "查看与编辑:"
+  echo "  imgcat <文件>     Kitty 终端显示图片"
+  echo "  diffv <文件1> <文件2>  差异对比"
+  echo "  hints             键盘选取屏幕上的任意内容"
+  echo ""
+  echo "系统:"
+  echo "  kitty-theme       切换 Kitty 配色"
+  echo "  ktransfer         通过 SSH 通道传文件"
+  echo "  t                 打开本工具箱菜单"
+  echo ""
+  echo "SSH 优化: 已启用连接复用 (ControlMaster)，第二次连接秒开"
+  echo "SSH 保持: 每 60 秒心跳，防止空闲断开"
+  echo ""
+  read "?按 Enter 返回"
+}
+
+__t_install() {
+  local suggestions=()
+  for tool in tmux btop lazygit yazi; do
+    which "$tool" &>/dev/null || suggestions+=("$tool")
+  done
+
+  if [[ ${#suggestions} -eq 0 ]]; then
+    echo "✓ 所有推荐工具已安装"
+    read "?按 Enter 返回"
+    return
+  fi
+
+  local selected
+  selected=$(printf "%s\n" "${suggestions[@]}" | fzf --header "Tab=多选 | Enter=安装 | Esc=取消（先选再按Enter）" --multi)
+  [[ -z "$selected" ]] && return
+
+  echo "执行: sudo pacman -S $selected"
+  read "yn?确认安装? (y/n): "
+  [[ "$yn" == "y" ]] && sudo pacman -S $selected
+}
+
+source /home/chenyz/.config/broot/launcher/bash/br
