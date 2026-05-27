@@ -245,7 +245,32 @@ alias ktransfer='kitten transfer'
 # --- 内部：列出所有可 SSH 主机 ---
 __sshc_list_hosts() {
   {
-    [[ -f ~/.ssh/config ]] && awk 'tolower($1)=="host"{for(i=2;i<=NF;i++) if($i!~/[*?]/) print $i}' ~/.ssh/config
+    # 解析 ~/.ssh/config：提取 Host 别名及其 User 字段
+    if [[ -f ~/.ssh/config ]]; then
+      awk '
+        BEGIN { IGNORECASE=1 }
+        $1=="Host" {
+          if(host!="" && host!~/\*/ && host!~/\?/) {
+            if(user!="") {
+              sub(/^[^@]+@/, "", host)  # 避免 user@user@host
+              print user "@" host
+            } else { print host }
+          }
+          host=""; user=""
+          for(i=2;i<=NF;i++) if($i!~/[*?]/) { host=$i; break }
+        }
+        $1=="User" && host!="" { user=$2 }
+        END {
+          if(host!="" && host!~/\*/ && host!~/\?/) {
+            if(user!="") {
+              sub(/^[^@]+@/, "", host)
+              print user "@" host
+            } else { print host }
+          }
+        }
+      ' ~/.ssh/config
+    fi
+    # known_hosts 作为补充（纯 IP/域名，无用户信息）
     [[ -f ~/.ssh/known_hosts ]] && awk '{h=$1; gsub(/\[.*\]|[ ,].*/,"",h); if(h!="") print h}' ~/.ssh/known_hosts 2>/dev/null
   } | sort -u
 }
@@ -253,16 +278,17 @@ __sshc_list_hosts() {
 # --- 内部：添加主机到 ~/.ssh/config ---
 __sshc_add_to_config() {
   local host=$1
-  read "alias_name?别名 (默认=$host): "
-  alias_name=${alias_name:-$host}
-  read "port?端口 (默认=22): "
-  port=${port:-22}
-
   local user_part="" hostname_part="$host"
   if [[ "$host" == *@* ]]; then
     user_part="${host%%@*}"
     hostname_part="${host#*@}"
   fi
+
+  local default_alias="$hostname_part"
+  read "alias_name?别名 (默认=$default_alias): "
+  alias_name=${alias_name:-$default_alias}
+  read "port?端口 (默认=22): "
+  port=${port:-22}
 
   {
     echo ""
@@ -274,52 +300,66 @@ __sshc_add_to_config() {
   echo "✓ 已保存 $alias_name → $hostname_part"
 }
 
-# --- 内部：配置免密登录 ---
-__sshc_setup_keyless() {
+# --- 内部：确保主机名带有用户名 ---
+__sshc_ensure_user() {
+  local host=$1
+  if [[ "$host" != *@* ]]; then
+    local user
+    read "user?用户名 (默认=root): "
+    user=${user:-root}
+    echo "$user@$host"
+  else
+    echo "$host"
+  fi
+}
+
+# --- 内部：检测并配置免密登录（连接前，仅执行一次） ---
+__sshc_ensure_keyless() {
+  local host=$1
+  # 使用独立 ControlPath 检测密钥认证是否已生效
+  if ssh -o PasswordAuthentication=no -o BatchMode=yes -o ConnectTimeout=3 \
+         -o StrictHostKeyChecking=accept-new -o ControlPath=none \
+         "$host" true 2>/dev/null; then
+    return 0  # 已免密，静默跳过
+  fi
+  echo ""
+  echo "🔑 $host 尚未配置免密登录"
+  read "yn?配置免密登录（ssh-copy-id）？(Y/n): "
+  if [[ "$yn" != "n" && "$yn" != "N" ]]; then
+    ssh-copy-id "$host" && echo "✓ 密钥已上传，本次及以后连接无需密码"
+  fi
+}
+
+# --- 内部：保存到 ~/.ssh/config（连接后，仅一次） ---
+__sshc_save_to_config() {
+  local host=$1
+  local config_host=$(echo "$host" | sed 's/.*@//')
+  if [[ -f ~/.ssh/config ]] && grep -qi "^[[:space:]]*[Hh][Oo][Ss][Tt][[:space:]]\+$config_host\b" ~/.ssh/config; then
+    return 0
+  fi
+  echo ""
+  read "yn?将 $host 保存到 ~/.ssh/config？(Y/n): "
+  [[ "$yn" != "n" && "$yn" != "N" ]] && __sshc_add_to_config "$host"
+}
+
+# --- 内部：kitty-tools 安装（仅 ksshc） ---
+__sshc_kitty_setup() {
   local host=$1
   echo ""
-  read "yn?配置免密登录（ssh-copy-id）？以后连接不用再输密码 (y/n): "
+  read "yn?在远程安装 kitty-tools（终端看图）？(y/n): "
   if [[ "$yn" == "y" ]]; then
-    ssh-copy-id "$host" && echo "✓ 免密登录配置成功"
+    ssh "$host" "command -v pacman && sudo pacman -S --noconfirm kitty 2>/dev/null || command -v apt && sudo apt install -y kitty-tools 2>/dev/null || echo '请手动安装: https://sw.kovidgoyal.net/kitty/binary/'"
   fi
 }
 
-# --- 内部：SSH 连接后处理 ---
-__sshc_post_connect() {
-  local host=$1 mode=$2
-  local config_host
-
-  config_host=$(echo "$host" | sed 's/.*@//')
-  local in_config=false
-  if [[ -f ~/.ssh/config ]] && grep -qi "^[[:space:]]*[Hh][Oo][Ss][Tt][[:space:]]\+$config_host\b" ~/.ssh/config; then
-    in_config=true
-  fi
-
-  if [[ "$in_config" == false ]]; then
-    echo ""
-    read "yn?是否将 $host 加入 ~/.ssh/config 方便以后快速选择？(y/n): "
-    [[ "$yn" == "y" ]] && __sshc_add_to_config "$host"
-
-    __sshc_setup_keyless "$host"
-  fi
-
-  if [[ "$mode" == "kitten" ]]; then
-    echo ""
-    read "yn?是否在远程服务器上安装 kitty-tools（用于终端看图）？(y/n): "
-    if [[ "$yn" == "y" ]]; then
-      echo "尝试安装 kitty 到远程服务器..."
-      ssh "$host" "command -v pacman && sudo pacman -S --noconfirm kitty 2>/dev/null || command -v apt && sudo apt install -y kitty-tools 2>/dev/null || echo '请手动安装: https://sw.kovidgoyal.net/kitty/binary/'"
-    fi
-  fi
-}
-
-# --- 内部：选择 SSH 主机（复用） ---
+# --- 内部：选择 SSH 主机（fzf 交互） ---
 __sshc_pick_host() {
   local new_opt="→ 连接到新服务器..."
   local host
   host=$({ echo "$new_opt"; __sshc_list_hosts; } | fzf \
-    --preview 'grep -A5 -i "^Host {}$" ~/.ssh/config 2>/dev/null || echo "（默认参数连接）"' \
-    --header "Enter=选择 | Esc=取消 | 右侧显示主机配置" \
+    --preview 'h={}; h="${h#*@}"; { echo "--- SSH 解析配置 ($h) ---"; ssh -G "$h" 2>/dev/null | grep -iE "^(user |hostname |port |identityfile )" || echo "无法解析"; }' \
+    --preview-window="right:50%" \
+    --header "Enter=连接 | Esc=取消 | 右侧显示解析后的用户/主机/端口" \
     --prompt "选择服务器 > ") || return
   [[ -z "$host" ]] && return
 
@@ -331,33 +371,54 @@ __sshc_pick_host() {
   fi
 }
 
-# --- 交互式 SSH 连接管理器 ---
-sshc() {
-  [[ $# -gt 0 ]] && { ssh "$@"; return $?; }
+# --- SSH 连接（统一入口：Tab补全/Enter选择 走相同逻辑） ---
+__sshc_connect() {
+  local connector=$1 host
+  shift
 
-  local host
-  host=$(__sshc_pick_host) || return
+  if [[ $# -gt 0 ]]; then
+    host="${@[$#]}"
+    [[ "$host" == -* ]] && host=""  # 最后参数是选项则回退
+  fi
+
+  if [[ -z "$host" ]]; then
+    host=$(__sshc_pick_host) || return
+  fi
   [[ -z "$host" ]] && return
 
-  ssh "$host"
-  local ret=$?
-  [[ $ret -ne 0 ]] && return $ret
-  __sshc_post_connect "$host" "ssh"
-}
-
-# --- Kitty SSH 交互式连接管理器 ---
-ksshc() {
-  [[ $# -gt 0 ]] && { kitten ssh "$@"; return $?; }
-
-  local host
-  host=$(__sshc_pick_host) || return
+  # 统一：确保 user@host（Tab 补全进来的也需要）
+  host=$(__sshc_ensure_user "$host")
   [[ -z "$host" ]] && return
 
-  kitten ssh "$host"
+  # 统一：连接前检测免密（仅当密钥未配置时提示）
+  __sshc_ensure_keyless "$host"
+
+  # 连接（用修改后的 host 替换原命令行中的主机部分）
+  if [[ $# -gt 0 && "${@[$#]}" != -* ]]; then
+    if [[ $# -gt 1 ]]; then
+      ${=connector} "${@:1:$#-1}" "$host"
+    else
+      ${=connector} "$host"
+    fi
+  else
+    ${=connector} "$host"
+  fi
   local ret=$?
   [[ $ret -ne 0 ]] && return $ret
-  __sshc_post_connect "$host" "kitten"
+
+  # 统一：连接后保存到 config
+  __sshc_save_to_config "$host"
+
+  # kitty 模式：安装远程 kitty-tools
+  if [[ "$connector" == "kitten ssh" ]]; then
+    __sshc_kitty_setup "$host"
+  fi
+
+  return $ret
 }
+
+sshc()  { __sshc_connect "ssh" "$@"; }
+ksshc() { __sshc_connect "kitten ssh" "$@"; }
 
 # sshc/ksshc 的 Tab 补全：直接读取 SSH 主机列表
 _sshc_comp() {
