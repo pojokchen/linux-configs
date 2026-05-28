@@ -134,7 +134,7 @@ export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
 export PATH=$JAVA_HOME/bin/:$MVN_HOME/bin:$PATH
 export CLAUDE_CODE_NO_FLICKER=1
 export CLAUDE_PACKAGE_MANAGER=pnpm
-export PATH=$PATH:~/.qoder/bin/qodercli/
+export PATH=$PATH:~/.qoder/bin/qodercli/:~/Documents/shell/
 
 #logo-ls别名
 alias ls='lsd'
