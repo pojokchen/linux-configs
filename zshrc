@@ -134,7 +134,7 @@ export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
 export PATH=$JAVA_HOME/bin/:$MVN_HOME/bin:$PATH
 export CLAUDE_CODE_NO_FLICKER=1
 export CLAUDE_PACKAGE_MANAGER=pnpm
-export PATH=$PATH:~/.qoder/bin/qodercli/:~/Documents/shell/
+export PATH=$PATH:~/.local/bin/:~/Documents/shell/:~/.local/share/pnpm/bin/
 
 #logo-ls别名
 alias ls='lsd'
@@ -270,9 +270,19 @@ __sshc_list_hosts() {
         }
       ' ~/.ssh/config
     fi
-    # known_hosts 作为补充（纯 IP/域名，无用户信息）
+    # known_hosts 作为补充（纯 IP/域名），排除已在 config 中以 user@host 形式出现的主机
     [[ -f ~/.ssh/known_hosts ]] && awk '{h=$1; gsub(/\[.*\]|[ ,].*/,"",h); if(h!="") print h}' ~/.ssh/known_hosts 2>/dev/null
-  } | sort -u
+  } | awk '
+    {
+      hostpart = $0
+      sub(/.*@/, "", hostpart)  # 提取 @ 后面的裸主机名
+      if (!seen[$0]++) {
+        if ($0 == hostpart && covered[hostpart]) next  # 裸主机名已在 user@host 中出现过则跳过
+        covered[hostpart] = 1
+        print
+      }
+    }
+  '
 }
 
 # --- 内部：添加主机到 ~/.ssh/config ---
