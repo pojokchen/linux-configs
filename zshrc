@@ -173,6 +173,38 @@ alias ff='fastfetch'
 alias wgc='wg-connect.sh'
 alias br='broot'
 
+# --- ccr-code：headroom proxy（后台）+ ccr code（前台）组合 ---
+ccr-code() {
+  local port_info
+  port_info=$(command ss -tlnp 2>/dev/null | command grep ":4086 ")
+
+  if [[ -n "$port_info" ]]; then
+    # 端口已被占用，判断进程是否是 headroom
+    if echo "$port_info" | command grep -qi "headroom"; then
+      # 是 headroom 占用的，直接运行 ccr code，不做任何清理
+      ccr code
+      return $?
+    else
+      echo "错误: 端口 4086 已被其他进程占用，请先释放该端口" >&2
+      return 1
+    fi
+  fi
+
+  # 端口空闲，后台启动 headroom proxy
+  # 仅该终端关闭时 zsh 自动发 SIGHUP 回收它，ccr code 完成不会关闭
+  headroom proxy -p 4086 &
+
+  # 等待启动完成
+  sleep 1
+  if ! kill -0 $! 2>/dev/null; then
+    echo "错误: headroom proxy 启动失败" >&2
+    return 1
+  fi
+
+  # 前台运行 ccr code（完成时不清理 headroom）
+  ccr code
+}
+
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 source /usr/share/zsh/plugins/fzf-tab-source/fzf-tab.plugin.zsh
 
@@ -650,3 +682,31 @@ __t_install() {
 }
 
 source /home/chenyz/.config/broot/launcher/bash/br
+#compdef pnpm
+###-begin-pnpm-completion-###
+if type compdef &>/dev/null; then
+  _pnpm_completion () {
+    local reply
+    local si=$IFS
+
+    IFS=$'\n' reply=($(COMP_CWORD="$((CURRENT-1))" COMP_LINE="$BUFFER" COMP_POINT="$CURSOR" SHELL=zsh pnpm completion-server -- "${words[@]}"))
+    IFS=$si
+
+    if [ "$reply" = "__tabtab_complete_files__" ]; then
+      _files
+    else
+      _describe 'values' reply
+    fi
+  }
+  # When called by the Zsh completion system, this will end with
+  # "loadautofunc" when initially autoloaded and "shfunc" later on, otherwise,
+  # the script was "eval"-ed so use "compdef" to register it with the
+  # completion system
+  if [[ $zsh_eval_context == *func ]]; then
+    _pnpm_completion "$@"
+  else
+    compdef _pnpm_completion pnpm
+  fi
+fi
+###-end-pnpm-completion-###
+
