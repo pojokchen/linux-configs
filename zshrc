@@ -138,7 +138,7 @@ export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
 export PATH=$JAVA_HOME/bin/:$MVN_HOME/bin:$PATH
 export CLAUDE_CODE_NO_FLICKER=1
 export CLAUDE_PACKAGE_MANAGER=pnpm
-export PATH=$PATH:~/.local/bin/:~/Documents/shell/:~/.local/share/pnpm/bin/
+export PATH=$PATH:~/.local/bin/:~/Documents/shell/:~/.local/share/pnpm/bin/:/home/chenyz/.opentaint/install
 
 #logo-ls别名
 alias ls='lsd'
@@ -176,38 +176,7 @@ alias ff='fastfetch'
 
 alias wgc='wg-connect.sh'
 alias br='broot'
-
-# --- ccr-code：headroom proxy（后台）+ ccr code（前台）组合 ---
-ccr-code() {
-  local port_info
-  port_info=$(command ss -tlnp 2>/dev/null | command grep ":4086 ")
-
-  if [[ -n "$port_info" ]]; then
-    # 端口已被占用，判断进程是否是 headroom
-    if echo "$port_info" | command grep -qi "headroom"; then
-      # 是 headroom 占用的，直接运行 ccr code，不做任何清理
-      ccr code
-      return $?
-    else
-      echo "错误: 端口 4086 已被其他进程占用，请先释放该端口" >&2
-      return 1
-    fi
-  fi
-
-  # 端口空闲，后台启动 headroom proxy
-  # 仅该终端关闭时 zsh 自动发 SIGHUP 回收它，ccr code 完成不会关闭
-  headroom proxy -p 4086 &
-
-  # 等待启动完成
-  sleep 1
-  if ! kill -0 $! 2>/dev/null; then
-    echo "错误: headroom proxy 启动失败" >&2
-    return 1
-  fi
-
-  # 前台运行 ccr code（完成时不清理 headroom）
-  ccr code
-}
+alias top='btop'
 
 source /usr/share/zsh-theme-powerlevel10k/powerlevel10k.zsh-theme
 source /usr/share/zsh/plugins/fzf-tab-source/fzf-tab.plugin.zsh
