@@ -443,6 +443,109 @@ _sshc_comp() {
 }
 compdef _sshc_comp sshc ksshc
 
+# --- tmux 持久化工作区（Ctrl+T） ---
+__tmux_attach_local() {
+  local session=$1
+  if [[ -n "$TMUX" ]]; then
+    tmux switch-client -t "$session"
+  else
+    tmux attach-session -t "$session"
+  fi
+}
+
+__tmux_local_main() {
+  if tmux has-session -t main 2>/dev/null; then
+    __tmux_attach_local main
+  elif [[ -n "$TMUX" ]]; then
+    tmux new-session -d -s main && tmux switch-client -t main
+  else
+    tmux new-session -s main
+  fi
+}
+
+__tmux_pick_local() {
+  local session
+  session=$(tmux list-sessions -F '#{session_name}' 2>/dev/null | fzf \
+    --preview 'tmux list-windows -t {} -F "#{window_index}: #{window_name}  #{pane_current_path}" 2>/dev/null' \
+    --preview-window='right:55%' \
+    --header 'Enter=进入会话 | Esc=取消' \
+    --prompt '本地 tmux > ') || return
+  [[ -n "$session" ]] && __tmux_attach_local "$session"
+}
+
+__tmux_new_named() {
+  local session
+  read "session?会话名称: "
+  [[ -z "$session" ]] && return
+  if [[ ! "$session" =~ '^[[:alnum:]_.-]+$' ]]; then
+    echo "会话名称只能包含字母、数字、点、下划线和短横线"
+    return 1
+  fi
+
+  if tmux has-session -t "$session" 2>/dev/null; then
+    __tmux_attach_local "$session"
+  elif [[ -n "$TMUX" ]]; then
+    tmux new-session -d -s "$session" && tmux switch-client -t "$session"
+  else
+    tmux new-session -s "$session"
+  fi
+}
+
+__tmux_remote_main() {
+  local host
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+  ssh -t "$host" 'command -v tmux >/dev/null || { echo "远程主机尚未安装 tmux"; exit 127; }; exec tmux new-session -A -s main'
+}
+
+__tmux_pick_remote() {
+  local host session remote_cmd
+  host=$(__sshc_pick_host) || return
+  [[ -z "$host" ]] && return
+
+  session=$(ssh "$host" "tmux list-sessions -F '#{session_name}' 2>/dev/null" | fzf \
+    --header "服务器: $host | Enter=进入会话 | Esc=取消" \
+    --prompt '远程 tmux > ') || return
+  [[ -z "$session" ]] && return
+
+  printf -v remote_cmd 'exec tmux attach-session -t %q' "$session"
+  ssh -t "$host" "$remote_cmd"
+}
+
+tmux-workspace() {
+  if ! command -v tmux >/dev/null 2>&1; then
+    echo "未安装 tmux，请先执行: sudo pacman -S tmux"
+    return 127
+  fi
+
+  local choice
+  choice=$(printf '%s\n' \
+    '1  📌 本地 tmux    创建/恢复 main 会话' \
+    '2  📋 本地 tmux    选择已有会话' \
+    '3  ➕ 本地 tmux    新建命名会话' \
+    '4  🌐 远程 tmux    选择服务器并创建/恢复 main' \
+    '5  🖥️  远程 tmux    选择服务器及已有会话' \
+  | fzf --preview '' \
+    --header '↑↓=选择 | Enter=执行 | Esc=返回普通终端' \
+    --prompt 'tmux 工作区 > ') || return
+
+  case "${choice%% *}" in
+    1) __tmux_local_main ;;
+    2) __tmux_pick_local ;;
+    3) __tmux_new_named ;;
+    4) __tmux_remote_main ;;
+    5) __tmux_pick_remote ;;
+  esac
+}
+
+__tmux_workspace_widget() {
+  zle -I
+  tmux-workspace
+  zle reset-prompt
+}
+zle -N __tmux_workspace_widget
+bindkey '^T' __tmux_workspace_widget
+
 # --- 文件传输工具 ---
 scpt() {
   if [[ -n "$SSH_CONNECTION" ]]; then
