@@ -421,31 +421,31 @@
     "editor-colors": {
         "BackgroundColor": "#B0fafafa",
         "BracketMatching": "#ff6e6e",
-        "CodeFolding": "#e5e5e6",
-        "CurrentLine": "#0c383a42",
-        "CurrentLineNumber": "#383a42",
+        "CodeFolding": "#c8e6d8",
+        "CurrentLine": "#0c2b4c8c",
+        "CurrentLineNumber": "#7a4fc0",
         "IconBorder": "#B0fafafa",
-        "IndentationLine": "#626772",
-        "LineNumbers": "#9d9d9f",
+        "IndentationLine": "#e8c4d4",
+        "LineNumbers": "#a17ad0",
         "MarkBookmark": "#0404bf",
         "MarkBreakpointActive": "#8b0607",
         "MarkBreakpointDisabled": "#820683",
         "MarkBreakpointReached": "#6d6e07",
         "MarkError": "#c24038",
-        "MarkExecution": "#4d4e50",
+        "MarkExecution": "#8e7cc3",
         "MarkWarning": "#ce7c2b",
         "ModifiedLines": "#e06c75",
         "ReplaceHighlight": "#ef747e",
         "SavedLines": "#98c379",
         "SearchHighlight": "#33526fff",
-        "Separator": "#a6b0ba",
+        "Separator": "#d6bfe6",
         "SpellChecking": "#c24038",
-        "TabMarker": "#8894a6",
+        "TabMarker": "#e6d0a8",
         "TemplateBackground": "#B0e8e8e8",
         "TemplateFocusedPlaceholder": "#123723",
         "TemplatePlaceholder": "#123723",
         "TemplateReadOnlyPlaceholder": "#4d1f24",
-        "TextSelection": "#e5e5e6",
+        "TextSelection": "#cfe0f8",
         "WordWrapMarker": "#cddff1"
     },
     "metadata": {
@@ -481,8 +481,8 @@
         },
         "Comment": {
             "italic": true,
-            "selected-text-color": "#a0a1a7",
-            "text-color": "#a0a1a7"
+            "selected-text-color": "#0a5a62",
+            "text-color": "#0e7c86"
         },
         "CommentVar": {
             "italic": true,
@@ -540,8 +540,8 @@
             "text-color": "#a626a4"
         },
         "Normal": {
-            "selected-text-color": "#383a42",
-            "text-color": "#383a42"
+            "selected-text-color": "#1b355f",
+            "text-color": "#2b4c8c"
         },
         "Operator": {
             "selected-text-color": "#a626a4",
