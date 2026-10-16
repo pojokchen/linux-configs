@@ -1,20 +1,20 @@
 [Background]
-Color=27,33,40
+Color=38,41,46
 
 [BackgroundFaint]
-Color=27,33,40
+Color=46,50,56
 
 [BackgroundIntense]
-Color=27,33,40
+Color=32,34,39
 
 [Color0]
-Color=43,43,43
+Color=163,103,81
 
 [Color0Faint]
-Color=43,43,43
+Color=186,118,93
 
 [Color0Intense]
-Color=38,38,38
+Color=149,95,74
 
 [Color1]
 Color=255,89,125
@@ -32,7 +32,7 @@ Color=43,177,175
 Color=44,181,179
 
 [Color2Intense]
-Color=40,165,163
+Color=37,154,152
 
 [Color3]
 Color=57,171,220
@@ -50,7 +50,7 @@ Color=255,98,119
 Color=255,99,120
 
 [Color4Intense]
-Color=255,89,108
+Color=240,84,102
 
 [Color5]
 Color=198,121,221
@@ -59,7 +59,7 @@ Color=198,121,221
 Color=198,121,221
 
 [Color5Intense]
-Color=198,120,221
+Color=185,112,207
 
 [Color6]
 Color=255,225,133
@@ -68,25 +68,25 @@ Color=255,225,133
 Color=255,231,143
 
 [Color6Intense]
-Color=255,224,128
+Color=238,208,119
 
 [Color7]
 Color=156,172,173
 
 [Color7Faint]
-Color=127,140,141
+Color=165,181,182
 
 [Color7Intense]
-Color=74,95,106
+Color=127,140,141
 
 [Foreground]
-Color=136,184,199
+Color=190,253,179
 
 [ForegroundFaint]
-Color=135,171,169
+Color=136,153,118
 
 [ForegroundIntense]
-Color=168,217,218
+Color=162,243,119
 
 [General]
 Anchor=0.5,0.5
@@ -94,6 +94,7 @@ Blur=false
 ColorRandomization=false
 Description=Moe-Dark
 FillStyle=Tile
-Opacity=0.91
+Opacity=0
 Wallpaper=
+WallpaperFlipType=NoFlip
 WallpaperOpacity=1

@@ -1,0 +1,15 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "gicalucejo@gmail.com",
+                "Name": "jomada"
+            }
+        ],
+        "Id": "Moe-DarkSouls",
+        "License": "CC-BY-SA-4.0",
+        "Version": "1.2",
+        "Name": "Moe DarkSouls",
+         "Name[x-test]": "xxMoe DarkSoulsxx"
+    }
+}
