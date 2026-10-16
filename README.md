@@ -1,5 +1,9 @@
 # Manjaro安装手记
 
+> 本仓库同时维护主题与桌面配置（KDE 主题资源、Konsole/Kvantum/Kitty 配置等），
+> 分类布局、符号链接映射与安装说明见 [`THEMES.md`](THEMES.md)，
+> 第三方资源来源与许可证见 [`THIRD-PARTY.md`](THIRD-PARTY.md)。
+
 ## 1.下载Manjaro
 
 ​	通过[Manjaro](https://manjaro.org/download/)官网下载安装镜像。
