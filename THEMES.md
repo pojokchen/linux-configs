@@ -174,6 +174,21 @@ DARK   Base=#2e3440  ->  theme='Breeze Dark'    bg=#00282c34
 LIGHT  Base=#eceff4  ->  theme='Breeze Light'   bg=#00fafafa
 ```
 
+### 透明化要覆盖的不止主背景
+
+`editor-colors` 里多个角色都是**窗口饰件**，只把 `BackgroundColor` 设成透明会留下不透明的色块。
+本仓库对深浅两套统一处理成透明（alpha=00）：
+
+| 角色 | 作用 | 不透明时的表现 |
+|---|---|---|
+| `BackgroundColor` | 编辑正文区 | 整块实色底 |
+| `IconBorder` | **行号栏 / 图标边栏** | 左侧一条实色竖条 |
+| `TemplateBackground` | 代码片段背景 | 片段区域一块实色 |
+
+> 浅色主题最初只改了 `BackgroundColor`（且写成了 `#000000`，是不透明黑），
+> `IconBorder` 仍是 `#fafafa`，于是浅色模式下左侧行号栏是一条白的。
+> 改配色时记得这几项一起改，深浅两套保持对称。
+
 ### 前提与风险
 
 - 依赖**当前调色板基色**：深色 `#2e3440`（Kvantum `Utterly-Nord` 的 `base.color`
