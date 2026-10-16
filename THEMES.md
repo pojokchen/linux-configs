@@ -101,6 +101,22 @@ Konsole 会直接改写仓库内容。因此：
 
 ## Kate 透明主题与自动跟随
 
+### Kate 有两套互不相干的配色
+
+排查 Kate 外观问题时先分清这两套，否则容易误判：
+
+| | 控制什么 | 存哪里 | 怎么改 |
+|---|---|---|---|
+| **Window Color Scheme** | 整个应用界面：设置对话框、菜单、工具栏、侧边栏 | `katerc` 的 `[UiSettings] ColorScheme` | Kate 菜单 View → Window Color Scheme |
+| **Color Theme** | 只有编辑器正文区（语法高亮与编辑器背景） | `katerc` 的 `[KTextEditor Renderer] Color Theme` | 设置 → 配色主题 |
+
+`[UiSettings] ColorScheme` 为空表示**跟随系统配色方案**（`KColorSchemeManager` 头文件：
+“Passing an empty id activates the system scheme”）。若它被设成某个暗色方案，
+Kate 界面就会整体变黑，**与编辑器主题无关**。
+
+> 换言之：设置对话框背景发黑，先查 `[UiSettings] ColorScheme`；
+> 编辑器正文区发黑，才查配色主题的 `BackgroundColor`。
+
 ### 颜色格式
 
 KSyntaxHighlighting 主题的颜色一律是 **`#AARRGGBB`（alpha 在前）**，见
