@@ -141,9 +141,15 @@ return defaultTheme(base.lightness() < 128 ? DarkTheme : LightTheme);  // "Breez
 | `kate/Breeze Dark.theme` | `Breeze Dark` | 13 | 深色模式的回落目标（内置为 12，被覆盖） |
 | `kate/Breeze Light.theme` | `Breeze Light` | 13 | 浅色模式的回落目标（内置为 11，被覆盖） |
 | `kate/Nord.theme` | `Nord` | 13 | 影子主题：内置 Nord 背景恰为 `#2e3440`，会抢先精确匹配，必须抹掉 |
+| `kate/Atom One Dark Transparent.theme` | `Atom One Dark Transparent` | 13 | 同内容的别名，仅供手动选择 |
+| `kate/Atom One Light Transparent.theme` | `Atom One Light Transparent` | 13 | 同上 |
 
 覆盖规则（`repository.cpp` 的 `addTheme`）：同名主题只有在**新 revision 更高**时才替换。
 文件系统主题先于内置资源加载，所以提高 `revision` 即可稳定覆盖。
+
+那两个 `Atom One * Transparent` 是为了保留原主题名而额外放的同内容副本。
+它们背景 alpha=00，**永远不会被精确匹配**，因此不会干扰自动选择，可以放心共存。
+改配色时这两组内容需要同步（`Breeze *` 供自动回落，`Atom One *` 供手动挑选）。
 
 实测结果（`themeForPalette` 直接调用）：
 
