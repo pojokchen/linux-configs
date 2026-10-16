@@ -39,6 +39,7 @@ linux-configs/
 | `~/.aria2/aria2.conf` | `aria2.conf` |
 | `~/.config/microsoft-edge-stable-flags.conf` | `microsoft-edge-stable-flags.conf` |
 | `~/.local/share/konsole/*.colorscheme` (Moe / Utterly Nord 系列) | `konsole/` |
+| `~/.local/share/org.kde.syntax-highlighting/themes/*.theme` | `kate/` |
 | `~/.config/Kvantum/{Moe,MoeDark,Utterly-Nord,Utterly-Nord-Light}` | `kvantum/` |
 | `~/.local/share/aurorae/themes/{Moe,MoeDark}` | `aurorae/` |
 | `~/.local/share/aurorae/themes/Utterly-Round-{Dark,Light}` | `aurorae/` |
@@ -97,6 +98,72 @@ Konsole 会直接改写仓库内容。因此：
 - 全局主题：`a2n.kuro`、`WUNYAn-klassy-6`、`Blur-Glassy-Light-Global-6`
 - Plasma 桌面主题：`Vivid-Dark-Plasma`
 - 配色方案：`AritimDark.colors`、`AritimLight.colors`、`BlurGlassy.colors`
+
+## Kate 透明主题与自动跟随
+
+### 颜色格式
+
+KSyntaxHighlighting 主题的颜色一律是 **`#AARRGGBB`（alpha 在前）**，见
+`syntax-highlighting/src/lib/themedata.cpp`：
+
+```cpp
+// Valid colors are only in hex format: #aarrggbb.
+const QColor color(str);
+return color.isValid() ? color.rgba() : unsetColor;
+```
+
+所以「透明」= `BackgroundColor` 写成 `#00RRGGBB`（alpha=00），而不是省略 alpha 的
+`#RRGGBB`（那是不透明）。
+
+### 为什么需要「接管内置主题名」
+
+Kate 的「跟随系统配色（Follow System Color Scheme）」走的是精确颜色匹配
+（`ktexteditor/src/utils/kateconfig.cpp` + `syntax-highlighting/src/lib/repository.cpp`）：
+
+```cpp
+m_schema = repository().themeForPalette(qGuiApp->palette()).name();   // 自动模式
+```
+
+```cpp
+const auto background = theme.editorColor(Theme::EditorColorRole::BackgroundColor);
+if (background == base.rgb()) { ... }        // base.rgb() 把 alpha 强制为 255
+...
+return defaultTheme(base.lightness() < 128 ? DarkTheme : LightTheme);  // "Breeze Dark"/"Breeze Light"
+```
+
+`base.rgb()` 恒为 `0xFFRRGGBB`，而透明主题的 alpha 是 `0x00`，**永远匹配不上**，
+于是必然回落到内置的 `Breeze Dark` / `Breeze Light`。
+
+本仓库的做法是**借道这个回落**：把透明主题改名为内置名并按 `revision` 覆盖它们。
+
+| 仓库文件 | `metadata.name` | `revision` | 作用 |
+|---|---|---|---|
+| `kate/Breeze Dark.theme` | `Breeze Dark` | 13 | 深色模式的回落目标（内置为 12，被覆盖） |
+| `kate/Breeze Light.theme` | `Breeze Light` | 13 | 浅色模式的回落目标（内置为 11，被覆盖） |
+| `kate/Nord.theme` | `Nord` | 13 | 影子主题：内置 Nord 背景恰为 `#2e3440`，会抢先精确匹配，必须抹掉 |
+
+覆盖规则（`repository.cpp` 的 `addTheme`）：同名主题只有在**新 revision 更高**时才替换。
+文件系统主题先于内置资源加载，所以提高 `revision` 即可稳定覆盖。
+
+实测结果（`themeForPalette` 直接调用）：
+
+```
+DARK   Base=#2e3440  ->  theme='Breeze Dark'    bg=#00282c34
+LIGHT  Base=#eceff4  ->  theme='Breeze Light'   bg=#00fafafa
+```
+
+### 前提与风险
+
+- 依赖**当前调色板基色**：深色 `#2e3440`（Kvantum `Utterly-Nord` 的 `base.color`
+  与配色方案 `UtterlyNord` 的 View 背景一致）。**换 Kvantum 主题或配色方案后**，
+  基色可能恰好等于某个内置主题的背景色，从而绕过回落、选中那个内置主题。
+  遇到此情况，按同样的办法再补一个影子主题即可。
+- `Nord.theme` 会**全局**覆盖内置 Nord（对 Kate、KDevelop 等所有 KSyntaxHighlighting 应用生效）。
+- `originals/` 保存的是改造前的原始自定义主题，不参与链接，仅作留档。
+
+### 生效方式
+
+KTextEditor 与 Kate **都不监听** `katerc`，改完配置必须**重启 Kate**。
 
 ## 已知差异
 
