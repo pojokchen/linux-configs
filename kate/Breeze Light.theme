@@ -419,12 +419,12 @@
         }
     },
     "editor-colors": {
-        "BackgroundColor": "#B0fafafa",
+        "BackgroundColor": "#45fafafa",
         "BracketMatching": "#ff6e6e",
         "CodeFolding": "#c8e6d8",
         "CurrentLine": "#0c2b4c8c",
         "CurrentLineNumber": "#7a4fc0",
-        "IconBorder": "#B0fafafa",
+        "IconBorder": "#45fafafa",
         "IndentationLine": "#e8c4d4",
         "LineNumbers": "#a17ad0",
         "MarkBookmark": "#0404bf",
@@ -441,7 +441,7 @@
         "Separator": "#d6bfe6",
         "SpellChecking": "#c24038",
         "TabMarker": "#e6d0a8",
-        "TemplateBackground": "#B0e8e8e8",
+        "TemplateBackground": "#45e8e8e8",
         "TemplateFocusedPlaceholder": "#123723",
         "TemplatePlaceholder": "#123723",
         "TemplateReadOnlyPlaceholder": "#4d1f24",
