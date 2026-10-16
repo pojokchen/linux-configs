@@ -133,12 +133,12 @@ source $ZSH/oh-my-zsh.sh
 export BAT_THEME="Coldark-Cold"
 export BAT_PAGING="auto"
 export BAT_STYLE="default"
-export MVN_HOME=/home/chenyz/Apps/maven/apache-maven-3.6.3/
-export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
-export PATH=$JAVA_HOME/bin/:$MVN_HOME/bin:$PATH
+export MVN_HOME=/home/chenyz/Apps/maven/apache-maven-3.9.16
+#export JAVA_HOME=/home/chenyz/Apps/jdk/jdk-21.0.7
+export PNPM_HOME=~/.local/share/pnpm
 export CLAUDE_CODE_NO_FLICKER=1
 export CLAUDE_PACKAGE_MANAGER=pnpm
-export PATH=$PATH:~/.local/bin/:~/Documents/shell/:~/.local/share/pnpm/bin/:/home/chenyz/.opentaint/install
+export PATH=$PNPM_HOME/bin/:$JAVA_HOME/bin/:$MVN_HOME/bin:~/Documents/shell/:/home/chenyz/.opentaint/install:$PATH
 
 #logo-ls别名
 alias ls='lsd'
@@ -155,6 +155,7 @@ alias illg='lsd -alg'
 
 alias cls='clear && lsd -l'
 alias cl='clear'
+alias clf='clear && ff'
 
 alias df='duf'
 
@@ -226,14 +227,6 @@ source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 
 #[ ! -f "$HOME/.x-cmd.root/X" ] || . "$HOME/.x-cmd.root/X" # boot up x-cmd.
-
-# pnpm
-export PNPM_HOME="/home/chenyz/.local/share/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-# pnpm end
 
 # ============================================
 # SSH & 工具交互式集成
@@ -786,3 +779,5 @@ if type compdef &>/dev/null; then
 fi
 ###-end-pnpm-completion-###
 
+autoload -U compinit; compinit
+export PATH="$HOME/.local/bin:$PATH"
