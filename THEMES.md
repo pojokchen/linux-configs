@@ -251,6 +251,56 @@ kate/sync-alias.sh
 
 KTextEditor 与 Kate **都不监听** `katerc`，改完配置必须**重启 Kate**。
 
+## 全局主题自动切换会覆盖什么
+
+`kdeglobals` 里的自动切换配置：
+
+```ini
+[KDE]
+AutomaticLookAndFeel=true
+DefaultDarkLookAndFeel=Utterly-Nord
+DefaultLightLookAndFeel=Utterly-Nord-Light
+```
+
+执行者是 kded 模块 `lookandfeelautoswitcher`（源码在 plasma-workspace 的
+`kcms/lookandfeel/kded/lookandfeelautoswitcher.cpp`），它调用：
+
+```cpp
+const KLookAndFeelManager::Contents selection = KLookAndFeelManager::AppearanceSettings;
+manager.save(package, selection);
+```
+
+`AppearanceSettings` 展开后是：
+
+```
+Colors | WidgetStyle | WindowDecoration | Icons | PlasmaTheme | Cursors
+| Fonts | WindowSwitcher | SplashScreen | Wallpaper | BorderSize
+```
+
+**含 `Icons` 与 `Cursors`**。而 `save()` 实际只应用「主题包提供的内容 ∩ 该 mask」
+（由 `packageContents()` 判定），所以只要主题包的 `contents/defaults` 里写了
+`[kdeglobals][Icons] Theme=` 或 `[kcminputrc][Mouse] cursorTheme=`，切换时就会生效。
+
+关键在写入方式（`writeNewDefaults()`）：
+
+```cpp
+defaultGroup.writeEntry(key, value, writeFlags);   // 先写进 kdedefaults
+if (m_mode == Mode::Apply) {
+    group.revertToDefault(key, writeFlags);        // 再删掉用户配置里的显式条目
+}
+```
+
+`revertToDefault()` 是**删除**用户配置里那一项，让它回落到默认值。也就是说
+单独设的图标/指针不是"被覆盖"，而是**你配置里的条目直接消失**。
+
+> 所以把 `plasma/look-and-feel/Utterly-Nord*/contents/defaults` 里的
+> `[kdeglobals][Icons] Theme=` 与 `[kcminputrc][Mouse] cursorTheme=` 改成你要的值，
+> 切换时落下来的就是你要的。本仓库两个主题已按此处理（`Colloid` + `breeze_cursors`）。
+>
+> 同一机制也作用于 `WidgetStyle`、`PlasmaTheme`、`Wallpaper`、`Fonts`、
+> `WindowSwitcher`、`WindowDecoration`、`BorderSize`——凡主题包声明了的，
+> 切换时都会把你自定义的那一项抹掉。
+
 ## 已知差异
 
 - `plasma/wallpapers/MoeDark-DarkSouls/` 来自旧仓库 moe-dark 上游，本机**未安装**；

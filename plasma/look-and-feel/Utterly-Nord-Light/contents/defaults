@@ -2,13 +2,13 @@
 Theme=Utterly-Nord-Light
 
 [kcminputrc][Mouse]
-cursorTheme=Nordic-cursors
+cursorTheme=breeze_cursors
 
 [kdeglobals][General]
 ColorScheme=UtterlyNordLight
 
 [kdeglobals][Icons]
-Theme=Tela-circle-nord
+Theme=Colloid
 
 [kdeglobals][KDE]
 widgetStyle=kvantum
