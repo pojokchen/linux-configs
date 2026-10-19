@@ -1,0 +1,11 @@
+[Unit]
+Description=监听 KDE 配色方案变化以同步 Kvantum 主题
+
+[Path]
+# 手动配色写入 kdeglobals；全局主题切换写入 kdedefaults 层
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.config/kdedefaults/kdeglobals
+Unit=kvantum-follow.service
+
+[Install]
+WantedBy=default.target

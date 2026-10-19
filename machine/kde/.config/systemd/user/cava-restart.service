@@ -1,0 +1,11 @@
+[Unit]
+Description=Restart cava after resume from suspend/hibernate
+After=sleep.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/pkill -f "cava -p /dev/stdin" || true
+ExecStart=/usr/bin/sleep 1
+
+[Install]
+WantedBy=sleep.target

@@ -4,6 +4,7 @@
 修改仓库文件即等于修改本机生效配置；反之，通过 GUI 改动这些文件也会直接反映到仓库。
 
 第三方来源与许可证见 [`THIRD-PARTY.md`](THIRD-PARTY.md)。
+换机器时的软件包清单、KDE 配置快照与系统级配置记录见 [`machine/README.md`](machine/README.md)。
 
 ## 目录布局
 

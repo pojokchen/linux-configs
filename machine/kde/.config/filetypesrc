@@ -1,0 +1,7 @@
+[EmbedSettings]
+embed-application/pdf=false
+embed-application/wps-office.docx=false
+embed-text/markdown=false
+embed-text/plain=false
+embed-text/x-maven+xml=false
+embed-text/x-shellscript=false

@@ -1,0 +1,27 @@
+[2ad091bc-9fe7-44d6-9213-ee01c30da300]
+Description=firefox 的窗口设置
+blockcompositingrule=2
+title=画中画
+titlematch=1
+types=1
+wmclass=firefox
+wmclassmatch=1
+
+[39209397-216f-43b2-81bb-853f904a2c0e]
+Description=firefox 的应用程序设置
+opacityinactiverule=2
+wmclass=firefox
+wmclassmatch=1
+
+[6904d4ee-3485-4e4d-8b08-8f860d46e160]
+Description=org.kde.konsole 的窗口设置
+decorationpolicy=none
+decorationpolicyrule=3
+title=chenyz@pojok-pc:~ — Konsole
+types=1
+wmclass=konsole org.kde.konsole
+wmclasscomplete=true
+wmclassmatch=1
+
+[General]
+Order=steam,2ad091bc-9fe7-44d6-9213-ee01c30da300,39209397-216f-43b2-81bb-853f904a2c0e,6904d4ee-3485-4e4d-8b08-8f860d46e160

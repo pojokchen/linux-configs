@@ -1,0 +1,6 @@
+[Greeter][LnF][General]
+hideClockWhenIdle=true
+
+[Greeter][Wallpaper][org.kde.image][General]
+Image=$HOME/Pictures/wallpapers/wallhaven-m9g9m8.png
+PreviewImage=$HOME/Pictures/wallpapers/wallhaven-m9g9m8.png

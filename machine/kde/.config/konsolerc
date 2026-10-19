@@ -1,0 +1,37 @@
+[Desktop Entry]
+DefaultProfile=Utterly Nord Light.profile
+
+[FileLocation]
+scrollbackUseCacheLocation=true
+scrollbackUseSystemLocation=false
+
+[General]
+ConfigVersion=1
+
+[KFileDialog Settings]
+detailViewIconSize=64
+
+[KonsoleWindow]
+FocusFollowsMouse=true
+RemoveWindowTitleBarAndFrame=true
+UseSingleInstance=true
+
+[MainWindow]
+ToolBarsMovable=Enabled
+
+[MemorySettings]
+EnableMemoryMonitoring=true
+MemoryLimitValue=500
+
+[Notification Messages]
+CloseAllEmptyTabs=true
+CloseSingleTab=true
+
+[SearchSettings]
+SearchRegExpression=true
+
+[TabBar]
+ExpandTabWidth=true
+
+[ThumbnailsSettings]
+ThumbnailCtrl=true

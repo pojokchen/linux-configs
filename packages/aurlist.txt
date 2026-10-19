@@ -1,0 +1,49 @@
+# 由 machine/export-packages.sh 生成，请勿手改
+# 生成时间: 2026-10-19 02:42:44
+# AUR / 外来包，恢复时用 paru 安装
+# 来源命令: pacman -Qqem
+apifox
+atrust-bin
+bridge-utils
+claude-code
+com.qq.weixin.work.deepin
+docker-credential-pass-bin
+drawio-desktop-appimage
+easyeffects-bundy01-presets
+electron-deepseek
+fcitx5-pinyin-sougou-dict
+fzf-tab-source
+google-chrome
+grok-build
+jprofiler
+kgamma
+krunner-translator
+krunner-translator-debug
+kvantum-git
+kwin-effect-foldingpopups-git
+kwin-effect-scalefromcursor-git
+lsd-git
+marktext-bin
+microsoft-edge-stable-bin
+mindmaster
+networkmanager-fortisslvpn
+obsidian-bin
+otf-apple-pingfang
+paruz
+pipxu
+plasma-wireguard-vpn
+qqmusic-bin
+rmtrash
+sunloginclient
+ttf-apple-emoji
+ttf-ms-win11-auto
+ttf-wps-fonts
+tzupdate
+utools-debug
+wacomtablet
+wechat-bin
+wine-for-wechat
+wps-office-cn
+wps-office-mui-zh-cn
+xbyyunpan-bin
+xdroid-bin

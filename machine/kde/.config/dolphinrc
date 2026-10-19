@@ -1,0 +1,35 @@
+[CompactMode]
+IconSize=48
+
+[DetailsMode]
+IconSize=112
+
+[ExtractDialog]
+1707x1067 screen: Height=712
+1707x1067 screen: Width=1138
+2 screens: Height=708
+2 screens: Width=1239
+DirHistory[$e]=$HOME/Apps/maven/,$HOME/Documents/openvpn/,$HOME/Apps/gradle/,$HOME/tmp/,$HOME/.m2/repository/cn/com/chnsys/modules/
+
+[General]
+BrowseThroughArchives=true
+GlobalViewProps=false
+ShowToolTips=true
+Version=202
+ViewPropsTimestamp=2025,6,29,20,12,11.287
+
+[IconsMode]
+IconSize=128
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=22
+
+[MainWindow]
+MenuBar=Disabled
+
+[PreviewSettings]
+Plugins=appimagethumbnail,glycin-heif,comicbookthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,glycin-image-rs,glycin-jxl,jpegthumbnail,kraorathumbnail,windowsimagethumbnail,windowsexethumbnail,opendocumentthumbnail,glycin-svg,svgthumbnail,cursorthumbnail,imagethumbnail,fontthumbnail,directorythumbnail,textthumbnail,audiothumbnail
+
+[Search]
+What=Content

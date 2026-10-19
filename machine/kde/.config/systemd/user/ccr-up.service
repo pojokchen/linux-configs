@@ -1,0 +1,17 @@
+[Unit]
+Description=CCR headroom proxy + ccr start
+Documentation=https://github.com/musistudio/claude-code-router
+After=sddm.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=$HOME/Codes/github/linux-configs/shells/ccr-up.sh
+ExecStop=$HOME/.local/share/pnpm/bin/ccr stop
+ExecStopPost=pkill headroom
+# 如果想在 ExecStart 前预先执行某个脚本，添加 ExecStartPre= 行：
+#ExecStartPre="source $HOME/.zprofile"
+# 可写多行，按顺序执行；任一失败则服务不启动
+
+[Install]
+WantedBy=default.target

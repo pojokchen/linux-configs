@@ -1,0 +1,11 @@
+[Unit]
+Description=Start/stop QQMusic MPRIS proxy with QQMusic
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/qqmusic-mpris-proxy --watch
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
