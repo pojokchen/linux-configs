@@ -39,6 +39,15 @@ fi
 /home/chenyz/.local/share/pnpm/bin/ccr start
 if [[ $? -eq 0 ]]; then
   echo "ccr启动成功!"
+
+  # ccr 启动后会把 settings.json 中的 TZ 改为 UTC，这里恢复为上海时区
+  SETTINGS_FILE="$HOME/.claude/settings.json"
+  if [[ -f "$SETTINGS_FILE" ]]; then
+    sed -i -E 's/("TZ"[[:space:]]*:[[:space:]]*)"[^"]*"/\1"Asia\/Shanghai"/' "$SETTINGS_FILE"
+    echo "已将 ${SETTINGS_FILE} 中的 TZ 设置为 Asia/Shanghai"
+  else
+    echo "警告: 未找到 ${SETTINGS_FILE}，跳过时区修正" >&2
+  fi
 else
   echo "ccr启动失败"
   exit 1
