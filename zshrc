@@ -140,6 +140,20 @@ export CLAUDE_CODE_NO_FLICKER=1
 export CLAUDE_PACKAGE_MANAGER=pnpm
 export PATH=$PNPM_HOME/bin/:$JAVA_HOME/bin/:$MVN_HOME/bin:~/Documents/shell/:/home/chenyz/.opentaint/install:$PATH
 
+# Claude Code 运行期间放行 Kitty Ctrl+V，让 TUI 处理文本与图片粘贴
+claude() {
+  if [[ -n "${KITTY_WINDOW_ID:-}" ]]; then
+    # Kitty 的 OSC 1337 用户变量用于条件快捷键，不启用 remote control
+    printf '\033]1337;SetUserVar=claude=MQ==\007'
+    command claude "$@"
+    local claude_exit_code=$?
+    printf '\033]1337;SetUserVar=claude\007'
+    return $claude_exit_code
+  fi
+
+  command claude "$@"
+}
+
 #logo-ls别名
 alias ls='lsd'
 alias ils='lsd'
